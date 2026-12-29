@@ -9,7 +9,7 @@ export const content = {
   version: 'v1 · 主线玩法',
 
   herName: '宝宝', // 你平时怎么叫她
-  myName: '你的男朋友', // 信的落款
+  myName: '咚咚', // 信的落款
 
   // 在一起的日子 'YYYY-MM-DD'。留 null 则在游戏「设置 → 纪念日」里选。
   togetherSince: null,

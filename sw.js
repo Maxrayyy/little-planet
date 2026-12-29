@@ -1,7 +1,7 @@
 // 这个文件由 tools/gen-sw.mjs 生成，不要手改。
 // 改了任何游戏文件后重新生成（npm start 会自动做）。
 
-const VERSION = 'lp-b00ddb5dd6';
+const VERSION = 'lp-94d7c36c8d';
 const ASSETS = [
   "css/style.css",
   "icons/icon-180.png",
