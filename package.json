@@ -1,0 +1,10 @@
+{
+  "name": "little-planet",
+  "private": true,
+  "description": "两个人的小星球：只属于两个人的手帐风 PWA 小游戏",
+  "scripts": {
+    "start": "node serve.mjs",
+    "sw": "node tools/gen-sw.mjs",
+    "icons": "node tools/make-icons.mjs"
+  }
+}
