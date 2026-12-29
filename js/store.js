@@ -3,9 +3,11 @@
 
 const KEY = 'lp.save';
 const BAK = 'lp.save.bak';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 const pad = (n) => String(n).padStart(2, '0');
+const isPlain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+const int = (v, min, max, fallback) => (Number.isInteger(v) && v >= min && v <= max ? v : fallback);
 
 /** 本地日期的 key，形如 2026-12-29。用本地时区，避免跨时区差一天。 */
 export function dayKey(d = new Date()) {
@@ -25,12 +27,25 @@ export function shiftDay(key, delta) {
   return dayKey(d);
 }
 
-/** 在一起的第 N 天：当天算第 1 天。 */
+/** fromKey 到 toKey 相差几天；fromKey 当天算第 1 天。 */
 export function daysBetween(fromKey, toKey = dayKey()) {
   const a = parseDay(fromKey);
   const b = parseDay(toKey);
   if (!a || !b) return null;
   return Math.round((b - a) / 86400000) + 1;
+}
+
+const dayStr = (v) => (typeof v === 'string' && parseDay(v) ? v : '');
+
+function countMap(o, max) {
+  const out = {};
+  if (isPlain(o)) {
+    for (const [k, v] of Object.entries(o)) {
+      const n = int(v, 0, max, null);
+      if (n !== null) out[k] = n;
+    }
+  }
+  return out;
 }
 
 export function defaultSave() {
@@ -42,12 +57,20 @@ export function defaultSave() {
     checkIn: { last: '', streak: 0 },
     togetherSince: null,
     hints: { install: true },
+
+    plots: {}, // 地块 id → 等级
+    harvest: { last: '' }, // 花园上次收获的日期
+    note: { last: '' }, // 观星台上次看星语的日期
+    letters: { read: {} }, // 已拆开的信：key → 拆开的时间
+    stickers: {}, // 贴纸 id → 抽到的个数
+    match: { date: '', earned: 0, wins: 0 }, // 翻牌：当天已赚、累计通关
+    gacha: { pulls: 0 },
   };
 }
 
 /** 校验并补全一份存档。结构不对就拒绝，不猜。 */
 export function normalize(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: '不是有效的存档' };
+  if (!isPlain(raw)) return { ok: false, error: '不是有效的存档' };
   if (!Number.isInteger(raw.v)) return { ok: false, error: '缺少版本号' };
   if (raw.v > SAVE_VERSION) return { ok: false, error: '这个存档来自更新的版本，先更新游戏再导入' };
   if (raw.v < 1) return { ok: false, error: '存档版本无效' };
@@ -56,18 +79,39 @@ export function normalize(raw) {
   const s = { ...d, ...raw };
   s.v = SAVE_VERSION;
 
-  s.coins = Number.isFinite(s.coins) && s.coins >= 0 ? Math.floor(s.coins) : d.coins;
+  s.coins = int(s.coins, 0, 1e9, d.coins);
 
-  if (!s.checkIn || typeof s.checkIn !== 'object') s.checkIn = { ...d.checkIn };
-  if (typeof s.checkIn.last !== 'string' || !parseDay(s.checkIn.last)) s.checkIn.last = '';
-  if (!Number.isInteger(s.checkIn.streak) || s.checkIn.streak < 0) s.checkIn.streak = 0;
+  if (!isPlain(s.checkIn)) s.checkIn = { ...d.checkIn };
+  s.checkIn.last = dayStr(s.checkIn.last);
+  s.checkIn.streak = int(s.checkIn.streak, 0, 1e6, 0);
 
-  if (typeof s.togetherSince !== 'string' || !parseDay(s.togetherSince)) s.togetherSince = null;
+  s.togetherSince = typeof s.togetherSince === 'string' && parseDay(s.togetherSince) ? s.togetherSince : null;
 
-  if (!s.hints || typeof s.hints !== 'object') s.hints = {};
+  if (!isPlain(s.hints)) s.hints = {};
   for (const k of Object.keys(d.hints)) {
     if (typeof s.hints[k] !== 'boolean') s.hints[k] = d.hints[k];
   }
+
+  s.plots = {};
+  if (isPlain(raw.plots)) {
+    for (const [k, v] of Object.entries(raw.plots)) s.plots[k] = int(v, 0, 9, 0);
+  }
+  s.harvest = { last: dayStr(raw.harvest?.last) };
+  s.note = { last: dayStr(raw.note?.last) };
+
+  s.letters = { read: {} };
+  if (isPlain(raw.letters?.read)) {
+    for (const [k, v] of Object.entries(raw.letters.read)) {
+      if (Number.isFinite(v)) s.letters.read[k] = v;
+    }
+  }
+  s.stickers = countMap(raw.stickers, 1e6);
+  s.match = {
+    date: dayStr(raw.match?.date),
+    earned: int(raw.match?.earned, 0, 1e6, 0),
+    wins: int(raw.match?.wins, 0, 1e6, 0),
+  };
+  s.gacha = { pulls: int(raw.gacha?.pulls, 0, 1e6, 0) };
 
   if (!Number.isFinite(s.createdAt)) s.createdAt = d.createdAt;
   if (!Number.isFinite(s.updatedAt)) s.updatedAt = d.updatedAt;

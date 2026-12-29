@@ -1,4 +1,6 @@
-// 几个小工具：建 DOM、弹提示、底部抽屉。
+// 几个小工具：建 DOM、弹提示、底部抽屉、通用的小部件。
+
+import { content } from './content.js';
 
 /** h('div', { class: 'x', onclick: fn }, child, '文字', ...) */
 export function h(tag, props, ...children) {
@@ -63,6 +65,46 @@ export function openSheet(title, build) {
   document.body.append(backdrop);
   document.addEventListener('keydown', onKey);
   return close;
+}
+
+/** 页头：一条胶带 + 标题 + 副标题 */
+export function header(title = content.title, sub = content.tagline, tape = '') {
+  return h(
+    'header',
+    { class: 'title' },
+    h('span', { class: 'tape ' + tape }),
+    h('h1', {}, title),
+    h('p', {}, sub),
+  );
+}
+
+/** 卡片：胶带 + 虚线缝线。cls 是额外样式，比如 'days' */
+export function card(tape, cls, ...children) {
+  return h('section', { class: 'card ' + cls }, h('span', { class: 'tape ' + tape }), ...children);
+}
+
+/** 贴纸按钮 */
+export function btn(label, onclick, cls = '') {
+  return h('button', { type: 'button', class: 'sticker ' + cls, onclick }, label);
+}
+
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 剪贴板用不了时，退回到让用户手动复制 */
+export function showCopyFallback(title, hint, text) {
+  openSheet(title, (body) => {
+    const area = h('textarea', { class: 'field', readonly: true }, text);
+    body.append(h('p', { class: 'hint' }, hint), area);
+    area.focus();
+    area.select();
+  });
 }
 
 export function fmtBytes(n) {
