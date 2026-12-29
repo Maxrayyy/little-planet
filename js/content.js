@@ -21,6 +21,8 @@ export const content = {
     matchPerfectMoves: 12,
     matchDailyCap: 100, // 翻牌每天最多赚多少
     gachaCost: 50,
+    gooseWin: 40, // 抓大鹅每过一关
+    gooseDailyCap: 80, // 抓大鹅每天最多赚多少
   },
 
   // 星球上的地块。levels[0] 是升到 Lv1 要花的钱，依次类推。

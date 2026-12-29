@@ -19,16 +19,15 @@ function shuffle(arr) {
   return a;
 }
 
-function start() {
+export function startMatch() {
   const faces = shuffle(content.matchFaces).slice(0, PAIRS);
   const deck = shuffle([...faces, ...faces]).map((face, i) => ({ i, face, flipped: false, matched: false }));
   game = { deck, first: null, second: null, lock: false, moves: 0, pairs: 0, phase: 'playing', result: null };
   state.render();
 }
 
-function quit() {
+export function quitMatch() {
   game = null;
-  state.render();
 }
 
 function setStatus(g) {
@@ -115,7 +114,7 @@ function cardEl(card) {
   return el;
 }
 
-export function matchView() {
+export function matchView(exit) {
   const eco = content.economy;
   const earned = matchEarnedToday();
   const progress = `今日已赚 ${earned} / ${eco.matchDailyCap}`;
@@ -131,7 +130,7 @@ export function matchView() {
         h('div', { class: 'bar' }, h('i', { style: { width: `${Math.round((earned / eco.matchDailyCap) * 100)}%` } })),
         h('p', { class: 'hint', style: { marginTop: '6px' } }, progress),
       ),
-      h('div', { class: 'row center' }, btn('开始一局', start, 'big')),
+      h('div', { class: 'row center' }, btn('开始一局', startMatch, 'big')),
     ];
   }
 
@@ -163,7 +162,7 @@ export function matchView() {
           { class: 'actions' },
           h('b', { class: 'win' }, `全部配对！+${r.gain} 金币`),
           h('p', { class: 'hint' }, why),
-          h('div', { class: 'row' }, btn('再来一局', start, 'big'), btn('回星球', () => { game = null; go('planet'); }, 'plain')),
+          h('div', { class: 'row' }, btn('再来一局', startMatch, 'big'), btn('回星球', () => { exit(); go('planet'); }, 'plain')),
         ),
       ),
     ];
@@ -173,6 +172,6 @@ export function matchView() {
     ...head,
     board,
     h('p', { class: 'match-status' }, `步数 ${game.moves} · 配对 ${game.pairs}/${PAIRS}`),
-    h('div', { class: 'row center' }, btn('不玩了', quit, 'plain')),
+    h('div', { class: 'row center' }, btn('不玩了', exit, 'plain')),
   ];
 }

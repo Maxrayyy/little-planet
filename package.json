@@ -6,5 +6,6 @@
     "start": "node serve.mjs",
     "sw": "node tools/gen-sw.mjs",
     "icons": "node tools/make-icons.mjs"
-  }
+  },
+  "type": "module"
 }

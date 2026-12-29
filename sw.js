@@ -1,7 +1,7 @@
 // 这个文件由 tools/gen-sw.mjs 生成，不要手改。
 // 改了任何游戏文件后重新生成（npm start 会自动做）。
 
-const VERSION = 'lp-94d7c36c8d';
+const VERSION = 'lp-f1c9074309';
 const ASSETS = [
   "css/style.css",
   "icons/icon-180.png",
@@ -13,9 +13,13 @@ const ASSETS = [
   "js/content.js",
   "js/economy.js",
   "js/gacha.js",
+  "js/goose-level.js",
+  "js/goose-physics.js",
+  "js/goose.js",
   "js/letters.js",
   "js/match.js",
   "js/planet.js",
+  "js/play.js",
   "js/pwa.js",
   "js/settings.js",
   "js/state.js",

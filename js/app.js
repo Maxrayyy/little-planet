@@ -5,7 +5,7 @@ import { h, toast } from './ui.js';
 import { registerSW } from './pwa.js';
 import { homeView } from './planet.js';
 import { lettersView, unread } from './letters.js';
-import { matchView } from './match.js';
+import { playView } from './play.js';
 import { settingsView } from './settings.js';
 
 const main = document.getElementById('main');
@@ -18,7 +18,7 @@ const TABS = [
   { id: 'settings', icon: '⚙️', label: '设置' },
 ];
 
-const VIEWS = { planet: homeView, play: matchView, letters: lettersView, settings: settingsView };
+const VIEWS = { planet: homeView, play: playView, letters: lettersView, settings: settingsView };
 
 function render() {
   const y = window.scrollY;

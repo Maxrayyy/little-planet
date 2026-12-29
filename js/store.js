@@ -3,7 +3,7 @@
 
 const KEY = 'lp.save';
 const BAK = 'lp.save.bak';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 const pad = (n) => String(n).padStart(2, '0');
 const isPlain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -64,6 +64,7 @@ export function defaultSave() {
     letters: { read: {} }, // 已拆开的信：key → 拆开的时间
     stickers: {}, // 贴纸 id → 抽到的个数
     match: { date: '', earned: 0, wins: 0 }, // 翻牌：当天已赚、累计通关
+    goose: { level: 1, date: '', earned: 0, wins: 0 }, // 抓大鹅：关卡、当天已赚、累计通关
     gacha: { pulls: 0 },
   };
 }
@@ -110,6 +111,12 @@ export function normalize(raw) {
     date: dayStr(raw.match?.date),
     earned: int(raw.match?.earned, 0, 1e6, 0),
     wins: int(raw.match?.wins, 0, 1e6, 0),
+  };
+  s.goose = {
+    level: int(raw.goose?.level, 1, 9999, 1),
+    date: dayStr(raw.goose?.date),
+    earned: int(raw.goose?.earned, 0, 1e6, 0),
+    wins: int(raw.goose?.wins, 0, 1e6, 0),
   };
   s.gacha = { pulls: int(raw.gacha?.pulls, 0, 1e6, 0) };
 

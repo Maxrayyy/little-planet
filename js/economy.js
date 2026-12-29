@@ -33,6 +33,11 @@ export function matchEarnedToday(save = state.save) {
   return save.match.date === dayKey() ? save.match.earned : 0;
 }
 
+/** 抓大鹅今天已经赚了多少 */
+export function gooseEarnedToday(save = state.save) {
+  return save.goose.date === dayKey() ? save.goose.earned : 0;
+}
+
 /** 翻牌今天还能赚多少 */
 export function matchLeft(save = state.save) {
   return Math.max(0, content.economy.matchDailyCap - matchEarnedToday(save));
