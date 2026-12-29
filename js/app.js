@@ -102,8 +102,30 @@ const PLANET_SVG = `
   <path d="M0 4C-8-1-6-8-2.5-8C-1-8 0-7 0-5.5C0-7 1-8 2.5-8C6-8 8-1 0 4Z" fill="#f6b8b8" transform="translate(226 14) rotate(-10) scale(.7)"/>
 </svg>`;
 
+// 微信、飞书、钉钉等 App 内置的浏览器：没有 Safari 的分享按钮，也不能添加到主屏幕
+const IN_APP = /MicroMessenger|Feishu|Lark|DingTalk|QQ\/|Weibo|Quark|UCBrowser|baiduboxapp|aweme/i.test(
+  navigator.userAgent,
+);
+
 function installNotice() {
-  if (isStandalone() || !save.hints.install) return null;
+  if (isStandalone()) return null;
+
+  // 在 App 内置浏览器里：这是硬性前提，所以不给「知道了」，关掉就找不到路了
+  if (IN_APP) {
+    return h(
+      'aside',
+      { class: 'notice' },
+      h('b', {}, '📲 先到 Safari 里再安装'),
+      h(
+        'p',
+        {},
+        '现在是在别的 App 里打开的，这里没有分享按钮，也不能添加到主屏幕。点右上角「⋯」→「在默认浏览器中打开」，再用 Safari 的分享按钮 → 添加到主屏幕。',
+      ),
+      h('div', { class: 'row' }, btn('🔗 复制链接', copyLink, 'plain')),
+    );
+  }
+
+  if (!save.hints.install) return null;
   const ios = isIOS();
   return h(
     'aside',
@@ -139,7 +161,11 @@ function homeView() {
   const nextStreak = save.checkIn.last === shiftDay(today, -1) ? save.checkIn.streak + 1 : 1;
   const reward = 10 + Math.min(nextStreak - 1, 6) * 5;
 
+  const notice = installNotice();
+
   return [
+    // 在 App 内置浏览器里，安装引导必须第一眼就看到，所以放最上面
+    ...(IN_APP ? [notice] : []),
     header(),
     card(
       'tape--mint',
@@ -178,7 +204,7 @@ function homeView() {
         ),
       ),
     ),
-    installNotice(),
+    ...(IN_APP ? [] : [notice]),
     h('p', { class: 'foot' }, content.version),
   ];
 }
@@ -292,20 +318,35 @@ async function exportFile() {
   toast('已导出，记得存到「文件」里');
 }
 
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 剪贴板用不了时，退回到让用户手动复制 */
+function showCopyFallback(title, hint, text) {
+  openSheet(title, (body) => {
+    const area = h('textarea', { class: 'field', readonly: true }, text);
+    body.append(h('p', { class: 'hint' }, hint), area);
+    area.focus();
+    area.select();
+  });
+}
+
 async function copyCode() {
   const code = toCode(save);
-  try {
-    await navigator.clipboard.writeText(code);
-    toast('存档码已复制');
-  } catch (e) {
-    // 剪贴板不可用时，退回到让用户手动复制
-    openSheet('存档码', (body) => {
-      const area = h('textarea', { class: 'field', readonly: true }, code);
-      body.append(h('p', { class: 'hint' }, '全选复制，存到备忘录里。'), area);
-      area.focus();
-      area.select();
-    });
-  }
+  if (await copyText(code)) toast('存档码已复制');
+  else showCopyFallback('存档码', '全选复制，存到备忘录里。', code);
+}
+
+async function copyLink() {
+  const url = location.origin + location.pathname;
+  if (await copyText(url)) toast('链接已复制，粘贴到 Safari 打开');
+  else showCopyFallback('游戏链接', '复制这个链接，粘贴到 Safari 的地址栏打开。', url);
 }
 
 function applyImport(text) {
