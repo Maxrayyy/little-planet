@@ -1,8 +1,9 @@
 // 这个文件由 tools/gen-sw.mjs 生成，不要手改。
 // 改了任何游戏文件后重新生成（npm start 会自动做）。
 
-const VERSION = 'lp-f1c9074309';
+const VERSION = 'lp-7d6e8ee529';
 const ASSETS = [
+  "content.private.enc",
   "css/style.css",
   "icons/icon-180.png",
   "icons/icon-192.png",
@@ -22,9 +23,11 @@ const ASSETS = [
   "js/play.js",
   "js/pwa.js",
   "js/settings.js",
+  "js/sfx.js",
   "js/state.js",
   "js/store.js",
   "js/ui.js",
+  "js/vault.js",
   "manifest.webmanifest"
 ];
 
@@ -32,7 +35,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     // cache: 'reload' 强制从网络拿最新的，不吃浏览器 HTTP 缓存
-    await cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })));
+    const core = ASSETS.filter((u) => !u.endsWith('.enc'));
+    await cache.addAll(core.map((u) => new Request(u, { cache: 'reload' })));
+    // 私密包可能好几 MB：下失败不阻塞安装，下次联网再补
+    await Promise.allSettled(
+      ASSETS.filter((u) => u.endsWith('.enc')).map((u) => cache.add(new Request(u, { cache: 'reload' }))),
+    );
     await self.skipWaiting();
   })());
 });

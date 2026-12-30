@@ -3,7 +3,7 @@
 
 const KEY = 'lp.save';
 const BAK = 'lp.save.bak';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 const pad = (n) => String(n).padStart(2, '0');
 const isPlain = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -57,6 +57,7 @@ export function defaultSave() {
     checkIn: { last: '', streak: 0 },
     togetherSince: null,
     hints: { install: true },
+    settings: { sound: true },
 
     plots: {}, // 地块 id → 等级
     harvest: { last: '' }, // 花园上次收获的日期
@@ -92,6 +93,8 @@ export function normalize(raw) {
   for (const k of Object.keys(d.hints)) {
     if (typeof s.hints[k] !== 'boolean') s.hints[k] = d.hints[k];
   }
+
+  s.settings = { sound: raw.settings?.sound !== false };
 
   s.plots = {};
   if (isPlain(raw.plots)) {

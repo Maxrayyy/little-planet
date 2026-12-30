@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // 这些不进游戏包：开发工具、本地服务器、说明文档
-const SKIP_DIRS = new Set(['tools', 'node_modules', '.git', '.github', '.vscode', '.idea']);
+const SKIP_DIRS = new Set(['tools', 'private', 'splash', 'node_modules', '.git', '.github', '.vscode', '.idea']);
 const SKIP_FILES = new Set([
   'sw.js', 'serve.mjs', 'package.json', 'package-lock.json', 'README.md', 'AGENTS.md', 'CLAUDE.md',
 ]);
@@ -44,7 +44,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(VERSION);
     // cache: 'reload' 强制从网络拿最新的，不吃浏览器 HTTP 缓存
-    await cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })));
+    const core = ASSETS.filter((u) => !u.endsWith('.enc'));
+    await cache.addAll(core.map((u) => new Request(u, { cache: 'reload' })));
+    // 私密包可能好几 MB：下失败不阻塞安装，下次联网再补
+    await Promise.allSettled(
+      ASSETS.filter((u) => u.endsWith('.enc')).map((u) => cache.add(new Request(u, { cache: 'reload' }))),
+    );
     await self.skipWaiting();
   })());
 });

@@ -7,6 +7,8 @@ import {
 import { state, commit } from './state.js';
 import { h, header, card, btn, toast, openSheet, copyText, showCopyFallback, fmtBytes } from './ui.js';
 import { checkUpdate, isStandalone, diagnostics } from './pwa.js';
+import { forgetKey, hasBundle } from './vault.js';
+import { setSound, play } from './sfx.js';
 
 export function settingsView() {
   const save = state.save;
@@ -45,6 +47,45 @@ export function settingsView() {
       h('div', { class: 'row' }, btn('📥 从文件导入', () => fileInput.click()), btn('📝 粘贴存档码', pasteCode)),
       h('div', { class: 'row' }, btn('↩️ 撤销上次导入', undoImport, 'plain'), btn('🗑️ 清空存档', confirmReset, 'plain')),
       fileInput,
+    ),
+    card(
+      'tape--pink',
+      '',
+      h('h2', { class: 'sec' }, '暗号锁'),
+      h(
+        'p',
+        { class: 'hint' },
+        hasBundle() ? '已经解锁。锁上之后，下次打开要重新输暗号。' : '还没有加密的私密包，所以不用输暗号。',
+      ),
+      hasBundle()
+        ? h(
+            'div',
+            { class: 'row' },
+            btn('🔒 锁上', () => {
+              forgetKey();
+              location.reload();
+            }, 'plain'),
+          )
+        : null,
+    ),
+    card(
+      'tape--lav',
+      '',
+      h('h2', { class: 'sec' }, '声音'),
+      h(
+        'div',
+        { class: 'row' },
+        btn(
+          save.settings.sound ? '🔔 声音：开' : '🔕 声音：关',
+          () => {
+            save.settings.sound = !save.settings.sound;
+            setSound(save.settings.sound);
+            commit();
+            play('pop');
+          },
+          'plain',
+        ),
+      ),
     ),
     card(
       'tape--sky',

@@ -5,6 +5,7 @@ import { dayKey } from './store.js';
 import { state, commit } from './state.js';
 import { gooseEarnedToday } from './economy.js';
 import { h, btn, toast } from './ui.js';
+import { play } from './sfx.js';
 import { SCENE, R, createWorld, addBody, removeBody, step, isFree, wake } from './goose-physics.js';
 import { makeLevel, rng } from './goose-level.js';
 
@@ -132,8 +133,10 @@ function pick(b) {
       void el.offsetWidth;
       el.classList.add('shake');
     }
+    play('nope');
     return;
   }
+  play('tap');
   const from = el.getBoundingClientRect();
   removeBody(world, b.id);
   els.delete(b.id);
@@ -162,6 +165,7 @@ function addToTray(type, from) {
     const end = g.tray.map((x) => x.type).lastIndexOf(type);
     const slots = document.querySelectorAll('.tray-slot');
     for (let i = end - 2; i <= end; i++) slots[i]?.classList.add('pop');
+    play('pop');
     setTimeout(() => {
       if (g !== me) return;
       g.tray.splice(end - 2, 3);
@@ -177,6 +181,7 @@ function afterPick() {
   const potEmpty = !world.items.length;
   if (g.tray.length >= TRAY || (potEmpty && g.tray.length)) {
     // 槽满了；或者锅里空了、槽里还剩凑不成三个的（正常不会出现，兜底免得卡住）
+    play('lose');
     g.phase = 'lost';
     state.render();
   } else if (potEmpty) {
@@ -195,6 +200,7 @@ function win() {
   save.goose.level = g.level + 1;
   g.result = { gain, capped: gain < eco.gooseWin };
   g.phase = 'won';
+  play('win');
   commit();
 }
 
@@ -277,6 +283,7 @@ function usePower(name) {
     });
     wake(world);
   }
+  play('tap');
   commit(); // 金币可能变了，重画；画完会重新把球摆上去
 }
 

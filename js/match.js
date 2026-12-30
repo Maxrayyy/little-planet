@@ -5,6 +5,8 @@ import { dayKey } from './store.js';
 import { state, commit, go } from './state.js';
 import { matchLeft, matchEarnedToday } from './economy.js';
 import { h, header, card, btn } from './ui.js';
+import { photoURL } from './vault.js';
+import { play } from './sfx.js';
 
 const PAIRS = 8;
 
@@ -19,8 +21,17 @@ function shuffle(arr) {
   return a;
 }
 
+/** 一局的 8 种牌面：私密包里有照片就先放照片（最多 8 张），不够再用 emoji 补 */
+function pickFaces() {
+  const photos = shuffle((content.matchPhotos || []).filter((id) => photoURL(id)))
+    .slice(0, PAIRS)
+    .map((id) => `@${id}`);
+  const emoji = shuffle(content.matchFaces).slice(0, PAIRS - photos.length);
+  return shuffle([...photos, ...emoji]);
+}
+
 export function startMatch() {
-  const faces = shuffle(content.matchFaces).slice(0, PAIRS);
+  const faces = pickFaces();
   const deck = shuffle([...faces, ...faces]).map((face, i) => ({ i, face, flipped: false, matched: false }));
   game = { deck, first: null, second: null, lock: false, moves: 0, pairs: 0, phase: 'playing', result: null };
   state.render();
@@ -40,6 +51,7 @@ function flip(card, el) {
   if (!g || g.phase !== 'playing' || g.lock || card.flipped || card.matched) return;
   card.flipped = true;
   el.classList.add('flipped');
+  play('tap');
   if (!g.first) {
     g.first = { card, el };
     return;
@@ -56,6 +68,7 @@ function flip(card, el) {
     setTimeout(() => {
       if (game !== g) return; // 这一局已经不要了
       a.card.matched = b.card.matched = true;
+      play('pop');
       a.el.classList.add('matched');
       b.el.classList.add('matched');
       g.pairs++;
@@ -90,6 +103,7 @@ function finish(g) {
 
   g.phase = 'won';
   g.result = { raw, gain, perfect, capped: gain < raw };
+  play('win');
   commit(); // 存档并重画，这一页会变成结算
   document.querySelector('.win')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
@@ -101,14 +115,18 @@ function cardEl(card) {
       type: 'button',
       class: 'mcard' + (card.flipped || card.matched ? ' flipped' : '') + (card.matched ? ' matched' : ''),
       'data-face': card.face,
-      'aria-label': card.matched ? `已配对 ${card.face}` : '一张牌',
+      'aria-label': card.matched ? `已配对 ${card.face[0] === '@' ? '照片' : card.face}` : '一张牌',
       onclick: () => flip(card, el),
     },
     h(
       'span',
       { class: 'mcard-inner' },
       h('span', { class: 'mcard-face mcard-back' }, h('i')),
-      h('span', { class: 'mcard-face mcard-front' }, card.face),
+      h(
+        'span',
+        { class: 'mcard-face mcard-front' },
+        card.face[0] === '@' ? h('img', { src: photoURL(card.face.slice(1)), alt: '' }) : card.face,
+      ),
     ),
   );
   return el;

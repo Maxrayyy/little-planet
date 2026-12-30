@@ -841,6 +841,16 @@ textarea.field { min-height: 96px; font: 12px/1.5 ui-monospace, Menlo, monospace
 .result b { font: 700 22px var(--font-hand); color: var(--pink-d); }
 .result .row { justify-content: center; }
 
+/* 暗号锁 */
+.app.locked .tabs { display: none; }
+.lock-ico { font-size: 44px; line-height: 1.1; }
+.lock-input { text-align: center; letter-spacing: 2px; }
+.lock-msg.bad { color: var(--pink-d); font-weight: 700; }
+.card.shake { animation: shake 0.25s; }
+
+/* 翻牌的牌面是照片 */
+.mcard-front img { width: 86%; height: 86%; border-radius: 9px; object-fit: cover; }
+
 /* 自检列表 */
 .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 0; font-size: 13px; line-height: 1.55; }
 .kv dt { color: var(--ink-2); white-space: nowrap; }

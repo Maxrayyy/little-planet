@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node serve.mjs",
     "sw": "node tools/gen-sw.mjs",
-    "icons": "node tools/make-icons.mjs"
+    "icons": "node tools/make-icons.mjs",
+    "lock": "node tools/lock.mjs",
+    "splash": "node tools/make-splash.mjs"
   },
   "type": "module"
 }

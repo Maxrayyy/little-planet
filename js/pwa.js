@@ -43,6 +43,14 @@ export function registerSW(onUpdate) {
   });
 }
 
+/** 等 Service Worker 装好并接管页面（最多等 timeout 毫秒）。返回是否接管了。 */
+export function swSettled(timeout = 6000) {
+  if (!('serviceWorker' in navigator)) return Promise.resolve(false);
+  const ready = navigator.serviceWorker.ready.then(() => !!navigator.serviceWorker.controller);
+  const timer = new Promise((resolve) => setTimeout(() => resolve(false), timeout));
+  return Promise.race([ready, timer]);
+}
+
 /** 手动查更新。返回 'updating' | 'latest' | 'none' | 'unsupported'。 */
 export async function checkUpdate() {
   if (!('serviceWorker' in navigator)) return 'unsupported';

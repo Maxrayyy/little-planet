@@ -41,6 +41,10 @@ const server = createServer(async (req, res) => {
     let path = decodeURIComponent(url.pathname);
     // 每次取 sw.js 前都重新生成，这样改完文件刷新一下就是新的
     if (path === '/sw.js') generate();
+    if (path === '/private' || path.startsWith('/private/')) {
+      res.writeHead(403).end('forbidden');
+      return;
+    }
     if (path.endsWith('/')) path += 'index.html';
 
     const file = normalize(join(root, path));

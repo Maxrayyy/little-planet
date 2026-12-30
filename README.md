@@ -9,9 +9,9 @@
   - 抓大鹅：点亮的球飞进 7 个槽位，三个一样的消掉，清空就过关。每过一关 +40，每天上限 80。槽位满了就输，道具是移出、撤回、洗牌，用完可以花 20 金币再要一个。
   - 翻牌配对：每对 +5，12 步内通关再 +20，每天上限 100。
 - **回忆**：小屋升级、星球升级会解锁信；纪念日当天有惊喜；扭蛋抽到的贴纸在贴纸册里。
-- **设置**：纪念日、存档导出/导入、自检。
+- **设置**：纪念日、存档导出/导入、暗号锁、声音、自检。
 
-全部升满大约两个多月。文案目前都是占位的（带「占位文案」标签），在 `js/content.js` 里换成自己的。
+全部升满大约两个多月。文案目前都是占位的（带「占位文案」标签），换成自己的见下一节。
 
 ## 本地预览
 
@@ -21,6 +21,23 @@ PORT=5180 npm start       # 端口被占用时换一个
 ```
 
 没有构建步骤，也没有依赖，Node 只用来起一个静态服务器。
+
+## 私密内容和暗号锁
+
+信、星语、称呼、照片是私密内容，不明文进仓库。做法：
+
+1. `npm run lock -- --init` 生成 `private/content.json` 模板（只要一次）。
+2. 改 `private/content.json`：称呼、纪念日、每封信的文案和照片 id。
+3. 照片放进 `private/photos/`，在 `photos` 里登记，例如 `"p1": "photos/p1.jpg"`；信的 `photo` 填对应的 id。`matchPhotos` 是翻牌配对拿哪几张照片当牌面（最多 8 张）。
+4. `npm run lock`，输入暗号，生成 `content.private.enc`。
+5. `npm run sw`，然后部署。
+
+- `private/` 不会进 git；`content.private.enc` 是密文，跟着部署。没有暗号的人拿到文件也解不开。
+- 暗号用一句话或一个词，别用纯数字（工具会拦）。
+- 她第一次打开要输暗号，之后这台手机会记住；「设置 → 暗号锁」可以重新锁上。
+- 暗号忘了就解不开了，所以 `private/` 要自己留一份备份。
+- 现在仓库里的 `content.private.enc` 是测试包：占位文案加两张示例照片，暗号 `520520`。发布前换成自己的。
+- 开发时删掉 `content.private.enc` 就不用暗号，直接用 `js/content.js` 里的占位内容。
 
 ## 目录
 
@@ -39,11 +56,18 @@ PORT=5180 npm start       # 端口被占用时换一个
 | `js/match.js` | 翻牌配对 |
 | `js/gacha.js` | 扭蛋 |
 | `js/settings.js` | 设置页、存档导出导入、自检 |
+| `js/vault.js` | 暗号锁：取私密包、派生密钥、解密、照片 |
+| `js/sfx.js` | 音效（现场合成，没有音频文件） |
 | `js/ui.js` / `js/pwa.js` | 通用小部件 / Service Worker、安装判断、自检 |
 | `css/style.css` | 手帐风样式 |
 | `sw.js` | 离线缓存清单，**自动生成，不要手改** |
 | `tools/gen-sw.mjs` | 生成 `sw.js`。改了任何游戏文件都要重新生成，`npm start` 会自动做 |
 | `tools/make-icons.mjs` | 画应用图标，`npm run icons` |
+| `tools/lock.mjs` | 加密私密内容，`npm run lock` |
+| `tools/make-splash.mjs` | 画 iPhone 启动图并更新 `index.html`，`npm run splash` |
+| `splash/` | 启动图（不进离线缓存） |
+| `content.private.enc` | 加密后的私密内容，**自动生成** |
+| `private/` | 私密内容的明文，不进 git |
 | `serve.mjs` | 本地预览服务器 |
 
 ## 部署
@@ -51,7 +75,7 @@ PORT=5180 npm start       # 端口被占用时换一个
 上传到任意免费静态托管（GitHub Pages、Cloudflare Pages、Netlify），只要这些文件：
 
 ```
-index.html  manifest.webmanifest  sw.js  css/  js/  icons/
+index.html  manifest.webmanifest  sw.js  content.private.enc  css/  js/  icons/  splash/
 ```
 
 部署前先跑一次 `npm run sw`，保证 `sw.js` 是最新的。放在子目录（比如 `https://xxx.github.io/little-planet/`）也能直接用，所有路径都是相对的。

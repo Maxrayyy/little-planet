@@ -6,6 +6,8 @@ import { state, commit } from './state.js';
 import { planetLevel, plotLevel, plotDef } from './economy.js';
 import { collectedCount } from './gacha.js';
 import { h, header, toast } from './ui.js';
+import { photoURL } from './vault.js';
+import { play } from './sfx.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const today = () => dayKey();
@@ -148,7 +150,8 @@ function doodle(seedStr) {
 }
 
 function picture(item) {
-  return item.photo ? h('img', { src: item.photo, alt: item.title }) : h('div', { html: doodle(item.key) });
+  const url = item.photo ? photoURL(item.photo) : null;
+  return url ? h('img', { src: url, alt: item.title }) : h('div', { html: doodle(item.key) });
 }
 
 export function openLetter(item) {
@@ -181,6 +184,7 @@ export function openLetter(item) {
             onclick: () => {
               if (isNew) {
                 state.save.letters.read[item.key] = Date.now();
+                play('pop');
                 commit();
                 toast('已收进纪念册');
               }
@@ -196,7 +200,15 @@ export function openLetter(item) {
     backdrop.replaceChildren(
       h(
         'button',
-        { type: 'button', class: 'envelope', 'aria-label': '拆开信封', onclick: letter },
+        {
+          type: 'button',
+          class: 'envelope',
+          'aria-label': '拆开信封',
+          onclick: () => {
+            play('open');
+            letter();
+          },
+        },
         h('span', { class: 'seal' }, '♥'),
         h('span', { class: 'tip' }, '轻点拆开'),
       ),

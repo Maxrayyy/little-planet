@@ -2,6 +2,10 @@
 // 改完重新生成 sw.js（npm start 会自动做；部署前 npm run sw）。
 //
 // 标了 placeholder: true 的是占位文案，游戏里会带一个「占位文案」小标签，记得换成你们自己的。
+//
+// herName / myName / togetherSince / memories / surprises / notes 这几项是「私密内容」：
+// 正式发布时用 npm run lock 加密进 content.private.enc，解开后由私密包里的内容覆盖，
+// 这里的只当开发时的占位。
 
 export const content = {
   title: '两个人的小星球',
@@ -13,6 +17,9 @@ export const content = {
 
   // 在一起的日子 'YYYY-MM-DD'。留 null 则在游戏「设置 → 纪念日」里选。
   togetherSince: null,
+
+  // 锁着的时候给她的提示。暗号本身不在这里。
+  lockHint: '（占位）比如：我们在一起的那天，8 位数字',
 
   economy: {
     checkIn: [10, 15, 20, 25, 30, 35, 40], // 连续签到第 1~7 天的奖励，之后一直是 40

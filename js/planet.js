@@ -10,6 +10,7 @@ import {
 import { daysTogether, unread, nextOccurrence } from './letters.js';
 import { pull, collectedCount } from './gacha.js';
 import { h, header, card, btn, toast, openSheet, copyText, showCopyFallback } from './ui.js';
+import { play } from './sfx.js';
 import { isIOS, isStandalone } from './pwa.js';
 
 // ---------- 星球插画：小屋的样子跟着等级变 ----------
@@ -213,6 +214,7 @@ function checkIn() {
   const reward = checkInReward(streak);
   save.checkIn = { last: t, streak };
   save.coins += reward;
+  play('coin');
   commit();
   toast(`签到成功 +${reward} 金币`);
 }
@@ -306,6 +308,7 @@ function plotAction(id, refresh, close, local) {
             const amount = harvestAmount();
             save.harvest.last = t;
             save.coins += amount;
+            play('coin');
             commit();
             refresh();
             toast(`收到今日花蜜 +${amount} 金币`);
@@ -340,6 +343,7 @@ function plotAction(id, refresh, close, local) {
         { class: 'row' },
         btn('✨ 看今日星语', () => {
           save.note.last = t;
+          play('open');
           commit();
           refresh();
         }),
@@ -369,6 +373,7 @@ function plotAction(id, refresh, close, local) {
               const res = pull();
               if (!res.ok) return toast(res.error);
               local.lastPull = res;
+              play(res.kind === 'sticker' ? 'pop' : 'coin');
               commit();
               refresh();
             },
@@ -402,6 +407,7 @@ function upgrade(id, refresh) {
   const before = unread().length;
   save.coins -= nextLv.cost;
   save.plots[id] = lv + 1;
+  play('build');
   commit();
   refresh();
 
